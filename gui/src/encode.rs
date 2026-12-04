@@ -137,12 +137,14 @@ impl Tools {
     }
 }
 
-/// GUI apps launched from Finder don't inherit the shell PATH, so also check Homebrew's dirs.
+/// A copy bundled next to our executable wins; then PATH. GUI apps launched from Finder don't
+/// inherit the shell PATH, so also check Homebrew's dirs.
 fn find_tool(name: &str) -> Option<PathBuf> {
     let exe = if cfg!(windows) { format!("{name}.exe") } else { name.to_string() };
-    let mut dirs: Vec<PathBuf> = env::var_os("PATH")
-        .map(|p| env::split_paths(&p).collect())
-        .unwrap_or_default();
+    let mut dirs: Vec<PathBuf> = env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).into_iter().collect();
+    if let Some(path) = env::var_os("PATH") {
+        dirs.extend(env::split_paths(&path));
+    }
     dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
     dirs.into_iter().map(|d| d.join(&exe)).find(|p| p.is_file())
 }

@@ -30,19 +30,27 @@ jobs:
           cargo deb
           mkdir -p dist && cp target/debian/*.deb dist/
 
-      - name: Windows (.zip)
+      - name: Windows (installer with bundled ffmpeg)
         if: runner.os == 'Windows'
         run: |
           cargo build --release
-          mkdir -p dist
-          7z a "dist/TG-Compress-${GITHUB_REF_NAME}-windows-x64.zip" ./target/release/tg-compress.exe
+          curl -sSL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          7z e ff.zip -otarget/release ffmpeg.exe ffprobe.exe -r
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          [[ -f "$ISCC" ]] || choco install innosetup -y --no-progress
+          "$ISCC" "/DVersion=${GITHUB_REF_NAME#v}" windows/installer.iss
 
-      - name: macOS (.app zip)
+      - name: macOS (.dmg with bundled ffmpeg)
         if: runner.os == 'macOS'
         run: |
-          mkdir -p out dist
-          bash macos/build-app.sh "$PWD/out"
-          ditto -c -k --keepParent "out/TG Compress.app" "dist/TG-Compress-${GITHUB_REF_NAME}-macos-arm64.zip"
+          mkdir -p ff out dist
+          for t in ffmpeg ffprobe; do
+            curl -sSL -o ff/$t.zip https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/$t.zip
+            unzip -oq ff/$t.zip -d ff
+          done
+          FFMPEG_DIR="$PWD/ff" bash macos/build-app.sh "$PWD/out"
+          ln -s /Applications out/Applications
+          hdiutil create -volname "TG Compress" -srcfolder out -ov -format UDZO "dist/TG-Compress-${GITHUB_REF_NAME}-macos-arm64.dmg"
 
       - uses: softprops/action-gh-release@v2
         with:

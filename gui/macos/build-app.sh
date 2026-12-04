@@ -17,6 +17,10 @@ trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/$NAME.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$CRATE/target/release/$BIN" "$APP/Contents/MacOS/$BIN"
+# Optional: bundle static ffmpeg/ffprobe from FFMPEG_DIR so the app needs nothing installed.
+if [[ -n "${FFMPEG_DIR:-}" ]]; then
+  cp "$FFMPEG_DIR/ffmpeg" "$FFMPEG_DIR/ffprobe" "$APP/Contents/MacOS/"
+fi
 
 echo "Rendering icon..."
 swift "$HERE/make-icon.swift" "$WORK/icon.png"

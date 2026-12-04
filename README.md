@@ -12,24 +12,17 @@ Compress videos into Telegram-friendly MP4s (H.264 + AAC, yuv420p, faststart), w
 - **Mute**: drop the audio track entirely
 - Never overwrites: outputs are named `<name>_tg.mp4` and numbered if taken
 
-## Requirements
-
-[ffmpeg](https://ffmpeg.org) must be installed and on your `PATH`:
-
-| OS | Install |
-|----|---------|
-| macOS | `brew install ffmpeg` |
-| Debian/Ubuntu | installed automatically by the `.deb` |
-| Windows | `winget install ffmpeg` |
-
 ## Install
 
-Download the latest build from the [Releases page](https://github.com/sajjadsaharkhan/tg-compressor/releases):
+Download the latest build from the [Releases page](https://github.com/sajjadsaharkhan/tg-compressor/releases). Nothing else to install: ffmpeg comes with it.
 
-- **macOS** (Apple Silicon): unzip `TG-Compress-*-macos-arm64.zip` and move `TG Compress.app` to Applications.
-  The app is not notarized, so the first time, right-click it and choose **Open**.
-- **Linux**: `sudo apt install ./tg-compress_*.deb`
-- **Windows**: unzip and run `tg-compress.exe`.
+- **macOS** (Apple Silicon): open `TG-Compress-*-macos-arm64.dmg` and drag **TG Compress** onto **Applications**.
+  The app isn't notarized, so the first time macOS blocks it: open **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Windows**: run `TG-Compress-Setup-*-x64.exe` (no admin needed). It adds a Start menu shortcut.
+  SmartScreen may warn about an unknown publisher: click **More info → Run anyway**.
+- **Linux** (Debian/Ubuntu): `sudo apt install ./tg-compress_*.deb` (installs ffmpeg as a dependency).
+
+The script and source builds need [ffmpeg](https://ffmpeg.org) on your `PATH` (`brew install ffmpeg`, `sudo apt install ffmpeg`, `winget install ffmpeg`).
 
 ## Command-line script
 
@@ -62,3 +55,7 @@ Push a version tag and GitHub Actions builds macOS, Windows and Linux packages a
 ```sh
 git tag v0.1.0 && git push origin v0.1.0
 ```
+
+## License note
+
+Release builds bundle a GPL build of [FFmpeg](https://ffmpeg.org) (with x264): [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on Windows, [martin-riedl.de](https://ffmpeg.martin-riedl.de) on macOS.
