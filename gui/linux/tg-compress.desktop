@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=TG Compress
+Comment=Compress videos for Telegram
+Exec=tg-compress
+Terminal=false
+Categories=AudioVideo;Video;

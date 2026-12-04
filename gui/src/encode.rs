@@ -21,6 +21,7 @@ pub struct Settings {
     /// Cap on the shorter side; 0 keeps the original resolution.
     pub max_res: u32,
     pub speed: String,
+    /// 0 mutes: the output has no audio track.
     pub audio_kbps: u32,
 }
 
@@ -218,7 +219,8 @@ fn size_budget(s: &Settings, info: &Info) -> Result<(i64, i64), String> {
 /// footage can come in under it); quality mode encodes a few short samples with the real
 /// settings and extrapolates their bitrate.
 pub fn estimate(tools: &Tools, input: &Path, s: &Settings) -> Result<u64, String> {
-    let info = tools.info(input)?;
+    let mut info = tools.info(input)?;
+    info.has_audio &= s.audio_kbps > 0;
     if s.mode == Mode::Size {
         let (video_kbps, audio_kbps) = size_budget(s, &info)?;
         return Ok(((video_kbps + audio_kbps) as f64 * 125.0 * info.duration) as u64);
@@ -261,7 +263,8 @@ pub fn compress(
     cancel: &AtomicBool,
     mut progress: impl FnMut(f32, &str),
 ) -> Result<(), Failure> {
-    let info = tools.info(input)?;
+    let mut info = tools.info(input)?;
+    info.has_audio &= s.audio_kbps > 0;
     let (duration, has_audio) = (info.duration, info.has_audio);
 
     let mut common: Vec<String> = [
@@ -347,7 +350,8 @@ mod tests {
         assert!(ok);
 
         let cancel = AtomicBool::new(false);
-        for (name, settings) in presets() {
+        let muted = Settings { audio_kbps: 0, ..presets()[0].1.clone() };
+        for (name, settings) in presets().into_iter().chain([("Muted", muted)]) {
             let output = unique_output(&dir, &input, "_tg");
             let estimated = estimate(&tools, &input, &settings).unwrap_or_else(|e| panic!("{name}: {e}"));
             let mut last = 0.0;
@@ -364,6 +368,8 @@ mod tests {
                 assert!(size <= settings.target_mb as u64 * 1024 * 1024, "{name}: {size} bytes");
             }
             assert!(last > 0.9, "{name}: progress only reached {last}");
+            let has_audio = tools.info(&output).unwrap().has_audio;
+            assert_eq!(has_audio, settings.audio_kbps > 0, "{name}: audio track presence");
         }
         let _ = fs::remove_dir_all(&dir);
     }

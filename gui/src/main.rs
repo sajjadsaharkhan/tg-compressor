@@ -14,7 +14,7 @@ use std::{fs, thread};
 const VIDEO_EXTS: &[&str] = &["mp4", "mov", "mkv", "avi", "webm", "m4v", "wmv", "flv", "3gp", "ts"];
 const RESOLUTIONS: &[(u32, &str)] = &[(0, "Original"), (480, "480p"), (720, "720p"), (1080, "1080p")];
 const SPEEDS: &[&str] = &["fast", "medium", "slow", "veryslow"];
-const AUDIO_KBPS: &[u32] = &[64, 96, 128, 160, 192];
+const AUDIO_KBPS: &[u32] = &[0, 64, 96, 128, 160, 192];
 /// Width of the label column, shared so the settings and output sections line up.
 const LABEL_WIDTH: f32 = 90.0;
 
@@ -320,7 +320,7 @@ impl App {
             ui.end_row();
 
             ui.label("Audio");
-            combo(ui, "audio", &mut s.audio_kbps, AUDIO_KBPS.iter().map(|&v| (v, format!("{v} kbps"))));
+            combo(ui, "audio", &mut s.audio_kbps, AUDIO_KBPS.iter().map(|&v| (v, if v == 0 { "Muted".into() } else { format!("{v} kbps") })));
             ui.end_row();
         });
     }

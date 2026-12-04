@@ -2,8 +2,19 @@
 name = "tg-compress"
 version = "0.1.0"
 edition = "2024"
+description = "Compress videos for Telegram"
 
 [dependencies]
 eframe = { version = "0.37.0", features = ["persistence"] }
 rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
+
+[package.metadata.deb]
+maintainer = "Sajjad Saharkhan"
+extended-description = "Compress videos into Telegram-friendly MP4 (H.264 + AAC)."
+depends = "$auto, ffmpeg"
+section = "video"
+assets = [
+    ["target/release/tg-compress", "usr/bin/", "755"],
+    ["linux/tg-compress.desktop", "usr/share/applications/", "644"],
+]

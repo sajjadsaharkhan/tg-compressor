@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Linux (.deb)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
+          cargo install cargo-deb --locked
+          cargo deb
+          mkdir -p dist && cp target/debian/*.deb dist/
+
+      - name: Windows (.zip)
+        if: runner.os == 'Windows'
+        run: |
+          cargo build --release
+          mkdir -p dist
+          7z a "dist/TG-Compress-${GITHUB_REF_NAME}-windows-x64.zip" ./target/release/tg-compress.exe
+
+      - name: macOS (.app zip)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p out dist
+          bash macos/build-app.sh "$PWD/out"
+          ditto -c -k --keepParent "out/TG Compress.app" "dist/TG-Compress-${GITHUB_REF_NAME}-macos-arm64.zip"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: gui/dist/*

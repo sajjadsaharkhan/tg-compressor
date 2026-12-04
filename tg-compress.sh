@@ -22,7 +22,7 @@ Options:
   -q CRF      Quality mode: fixed CRF (lower = better/larger, default $CRF)
   -r PIXELS   Cap shorter side to PIXELS (default $MAX_RES, 0 = original)
   -p PRESET   x264 preset (default $PRESET)
-  -a KBPS     Audio bitrate (default $AUDIO_KBPS)
+  -a KBPS     Audio bitrate (default $AUDIO_KBPS, 0 = mute)
   -o FILE     Output file (only with a single input; default: <name>_tg.mp4)
   -c FILE     Config file (default: $CONFIG)
   -h          Show this help
@@ -73,6 +73,7 @@ compress() {
   local in="$1" out="$2"
   local has_audio
   has_audio="$(ffprobe -v error -select_streams a:0 -show_entries stream=index -of csv=p=0 "$in")"
+  (( AUDIO_KBPS > 0 )) || has_audio=""
 
   local audio_args=(-an)
   [[ -n "$has_audio" ]] && audio_args=(-c:a aac -b:a "${AUDIO_KBPS}k" -ac 2)
