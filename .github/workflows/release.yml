@@ -10,6 +10,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -32,13 +33,16 @@ jobs:
 
       - name: Windows (installer with bundled ffmpeg)
         if: runner.os == 'Windows'
+        env:
+          MSYS_NO_PATHCONV: "1" # keep Git Bash from rewriting /-style args into paths
         run: |
+          set -x
           cargo build --release
           curl -sSL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
           7z e ff.zip -otarget/release ffmpeg.exe ffprobe.exe -r
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [[ -f "$ISCC" ]] || choco install innosetup -y --no-progress
-          "$ISCC" "/DVersion=${GITHUB_REF_NAME#v}" windows/installer.iss
+          "$ISCC" "-DVersion=${GITHUB_REF_NAME#v}" windows/installer.iss
 
       - name: macOS (.dmg with bundled ffmpeg)
         if: runner.os == 'macOS'
